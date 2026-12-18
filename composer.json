@@ -18,6 +18,7 @@
         "pantheon-systems/pantheon-wp-coding-standards": "^3.0",
         "pantheon-systems/wpunit-helpers": "^2.0",
         "phpunit/phpunit": "^9",
+        "wp-cli/wp-cli": "^2.12 || ^3.0",
         "yoast/phpunit-polyfills": "^4.0"
     },
     "scripts": {
