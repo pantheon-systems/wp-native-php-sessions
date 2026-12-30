@@ -53,7 +53,7 @@ jobs:
           test-versions: 8.3-
   test:
     needs: lint
-    name: Test
+    name: Test (${{ matrix.php_version }}${{ matrix.wp_cli && format(', WP-CLI {0}', matrix.wp_cli) }})
     runs-on: ubuntu-latest
     services:
       mariadb:
@@ -61,6 +61,11 @@ jobs:
     strategy:
       matrix:
         php_version: [7.4, 8.2, 8.3, 8.4, 8.5]
+        # Empty: the version in composer.lock (3.x).
+        wp_cli: ['']
+        include:
+          - php_version: 8.4
+            wp_cli: '2.12'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Setup PHP
@@ -94,6 +99,11 @@ jobs:
             composer update
           fi
           composer install
+      - name: Install WP-CLI ${{ matrix.wp_cli }}
+        if: matrix.wp_cli != ''
+        run: |
+          composer require --dev "wp-cli/wp-cli:~${{ matrix.wp_cli }}.0" --with-all-dependencies
+          composer show wp-cli/wp-cli | grep versions
       - name: Setup WP Unit Tests
         run: |
           chmod +x ./bin/*.sh
@@ -102,3 +112,5 @@ jobs:
         uses: godaddy-wordpress/setup-wp-cli@80c9a89bd347082429795c0f12acf567e2c390d4 # 1 2022-10-04T19:52:20Z
       - name: Run PHPUnit
         run: composer test
+      - name: Run PHPUnit on multisite
+        run: WP_MULTISITE=1 composer test

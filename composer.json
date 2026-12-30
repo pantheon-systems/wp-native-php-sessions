@@ -18,6 +18,7 @@
         "pantheon-systems/pantheon-wp-coding-standards": "^3.0",
         "pantheon-systems/wpunit-helpers": "^2.0",
         "phpunit/phpunit": "^9",
+        "wp-cli/wp-cli": "^2.12 || ^3.0",
         "yoast/phpunit-polyfills": "^4.0"
     },
     "scripts": {
@@ -37,8 +38,8 @@
         "phplint": "find . -type f -name '*.php' -not -path './vendor/*' -not -path './tests/*' -exec php -l {} \\;",
         "phpunit": "vendor/bin/phpunit --do-not-cache-result",
         "test": "@phpunit",
-        "test:install": "bin/install-local-tests.sh --skip-db=true",
-        "test:install:withdb": "bin/install-local-tests.sh"
+        "test:install": "PATH=\"${PATH#$PWD/vendor/bin:}\" bin/install-local-tests.sh --skip-db=true",
+        "test:install:withdb": "PATH=\"${PATH#$PWD/vendor/bin:}\" bin/install-local-tests.sh"
     },
     "config": {
         "allow-plugins": {
