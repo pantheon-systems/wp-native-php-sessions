@@ -294,16 +294,25 @@ class Test_CLI_Command extends WP_UnitTestCase {
 	}
 
 	/**
-	 * `add-index` accepts `--start_point`, which its own output tells users to pass.
+	 * `add-index --start_point=1` skips the first site of a network.
 	 */
-	public function test_add_index_accepts_start_point() {
+	public function test_add_index_start_point_skips_sites() {
+		if ( ! is_multisite() ) {
+			$this->markTestSkipped( 'The start point only applies to multisite.' );
+		}
+
 		global $wpdb;
+		$blog_id = self::factory()->blog->create();
 		$wpdb->query( "ALTER TABLE {$wpdb->pantheon_sessions} DROP COLUMN id" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
-		$this->run_command( 'add-index', [], [ 'start_point' => '0' ] );
+		try {
+			$this->run_command( 'add-index', [], [ 'start_point' => '1' ] );
+		} finally {
+			wp_delete_site( $blog_id );
+		}
 
-		$this->assertStringContainsString( 'Operation complete', $this->logger->stdout );
-		$this->assertSame( 'id', $this->get_columns( $wpdb->pantheon_sessions )[0] );
+		$this->assertStringContainsString( "Processing site {$blog_id}.", $this->logger->stdout );
+		$this->assertNotContains( 'id', $this->get_columns( $wpdb->pantheon_sessions ) );
 	}
 
 	/**
@@ -330,12 +339,14 @@ class Test_CLI_Command extends WP_UnitTestCase {
 		$table = $wpdb->pantheon_sessions;
 
 		$wpdb->query( "ALTER TABLE {$table} DROP COLUMN id" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$this->create_session( 'SESScli1' );
 		$this->run_command( 'add-index' );
 		$this->assertSame( 'id', $this->get_columns( $table )[0] );
 
 		$this->run_command( 'primary-key-revert' );
 
 		$this->assertNotContains( 'id', $this->get_columns( $table ) );
+		$this->assertNotFalse( Session::get_by_sid( 'SESScli1' ) );
 		$this->assertStringContainsString( 'Rolled back to previous state successfully', $this->logger->stdout );
 	}
 
